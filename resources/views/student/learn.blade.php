@@ -1,5 +1,5 @@
 <x-layouts.student :title="$lesson->title">
-    <div class="mx-auto max-w-3xl" x-data="lessonVideoTracker({{ (int) $resumeSeconds }}, '{{ route('student.tracks.video-progress', [$track, $level, $lesson]) }}')">
+    <div class="mx-auto max-w-3xl" x-data="lessonVideoTracker({{ (int) $resumeSeconds }}, '{{ route('student.tracks.video-progress', [$track, $level, $lesson]) }}')" x-init="distractionFree = true">
         @php
             $videoResources = $lesson->resources->filter(fn ($r) => $r->media?->type === 'video');
             $audioResources = $lesson->resources->filter(fn ($r) => $r->media?->type === 'audio');
@@ -13,8 +13,8 @@
         @endphp
 
         <div class="mb-2 flex items-center justify-between">
-            <a href="{{ route('student.tracks.level', [$track, $level]) }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
-                &larr; {{ $level->title }}
+            <a href="{{ route('student.course') }}" class="text-lg font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
+                &larr; Back to Course Overview
             </a>
             <button
                 type="button"
