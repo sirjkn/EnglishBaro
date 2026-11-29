@@ -41,26 +41,26 @@
             </div>
         @endif
 
-        <p class="text-xs font-bold uppercase tracking-wide text-gray-400">My Course</p>
+        <p class="text-xs font-bold uppercase tracking-wide text-gray-400 sm:text-sm">My Course</p>
         <div class="mt-1 flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ $track->track_code }} &mdash; Level {{ $level->number }}</h1>
-            <button type="button" @click="changeLevelOpen = true" class="flex-none rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+            <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white">{{ $track->track_code }} &mdash; Level {{ $level->number }}</h1>
+            <button type="button" @click="changeLevelOpen = true" class="flex-none rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
                 Change level
             </button>
         </div>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ $completedLevelsCount }} of {{ $allLevels->count() }} levels complete on this track.</p>
+        <p class="mt-1 text-sm text-gray-500 sm:text-base dark:text-gray-400">{{ $completedLevelsCount }} of {{ $allLevels->count() }} levels complete on this track.</p>
 
         <div class="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
             <div class="rounded-xl border-2 border-indigo-300 bg-white p-5 dark:border-indigo-700 dark:bg-gray-800">
-                <p class="text-xs font-bold uppercase tracking-wide text-gray-400">Continue Learning</p>
+                <p class="text-xs font-bold uppercase tracking-wide text-gray-400 sm:text-sm">Continue Learning</p>
                 <div class="mt-3 flex items-center gap-3">
-                    <span class="flex h-11 w-11 flex-none items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">{{ $track->track_code }}</span>
+                    <span class="flex h-11 w-11 flex-none items-center justify-center rounded-lg bg-indigo-600 text-base font-bold text-white">{{ $track->track_code }}</span>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-bold text-gray-900 dark:text-white">{{ $resumeNode->section->title ?? 'Grammar' }} &mdash; Level {{ $level->number }}</p>
-                        <p class="truncate text-xs text-gray-500 dark:text-gray-400">{{ $resumeNode->lesson->title ?? $level->title }}</p>
+                        <p class="truncate text-base font-bold text-gray-900 sm:text-lg dark:text-white">{{ $resumeNode->section->title ?? 'Grammar' }} &mdash; Level {{ $level->number }}</p>
+                        <p class="truncate text-sm text-gray-500 dark:text-gray-400">{{ $resumeNode->lesson->title ?? $level->title }}</p>
                     </div>
                     @if ($resumeStep)
-                        <a href="{{ $resumeStep['url'] }}?focus=1" class="flex flex-none items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500">
+                        <a href="{{ $resumeStep['url'] }}?focus=1" class="flex flex-none items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
                             {{ $hasStartedTrack ? 'Continue' : 'Start' }}
                             <x-icons.chevron-right class="h-3.5 w-3.5" />
                         </a>
@@ -70,12 +70,12 @@
 
             <div class="grid grid-cols-2 gap-3 lg:grid-cols-1">
                 <div class="rounded-xl border-2 border-indigo-300 bg-white p-4 dark:border-indigo-700 dark:bg-gray-800">
-                    <p class="text-xl font-bold text-gray-900 dark:text-white">{{ $completedLevelsCount }}</p>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Levels completed</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $completedLevelsCount }}</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Levels completed</p>
                 </div>
                 <div class="rounded-xl border-2 border-indigo-300 bg-white p-4 dark:border-indigo-700 dark:bg-gray-800">
-                    <p class="text-xl font-bold text-gray-900 dark:text-white">{{ $allLevels->count() - $completedLevelsCount }}</p>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Levels still to go</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $allLevels->count() - $completedLevelsCount }}</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Levels still to go</p>
                 </div>
             </div>
         </div>
@@ -87,7 +87,7 @@
                         type="search"
                         x-model="search"
                         placeholder="Search levels"
-                        class="w-full rounded-full border-gray-300 py-2 px-4 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                        class="w-full rounded-full border-gray-300 py-2 px-4 text-base dark:border-gray-600 dark:bg-gray-800 dark:text-white"
                     >
                 </div>
             </div>
@@ -120,12 +120,12 @@
                             <div class="flex w-full items-center gap-3 px-4 py-3 text-left">
                                 <span class="min-w-0 flex-1">
                                     <span class="flex items-center gap-2">
-                                        <span class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ $levelItem->title }}</span>
+                                        <span class="truncate text-base font-semibold text-gray-900 dark:text-white">{{ $levelItem->title }}</span>
                                         @if ($levelItem->number === 1)
-                                            <span class="flex-none rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:bg-gray-700 dark:text-gray-300">Starting Point</span>
+                                            <span class="flex-none rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:bg-gray-700 dark:text-gray-300">Starting Point</span>
                                         @endif
                                     </span>
-                                    <span class="block truncate text-xs text-gray-500 dark:text-gray-400">
+                                    <span class="block truncate text-sm text-gray-500 dark:text-gray-400">
                                         {{ $levelItem->sections->pluck('title')->implode(' · ') }}
                                     </span>
                                 </span>
@@ -146,22 +146,22 @@
 
                                 <span class="min-w-0 flex-1">
                                     <span class="flex items-center gap-2">
-                                        <span class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ $levelItem->title }}</span>
+                                        <span class="truncate text-base font-semibold text-gray-900 dark:text-white">{{ $levelItem->title }}</span>
                                         @if ($levelItem->number === 1)
-                                            <span class="flex-none rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:bg-gray-700 dark:text-gray-300">Starting Point</span>
+                                            <span class="flex-none rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:bg-gray-700 dark:text-gray-300">Starting Point</span>
                                         @endif
                                     </span>
-                                    <span class="block truncate text-xs text-gray-500 dark:text-gray-400">
+                                    <span class="block truncate text-sm text-gray-500 dark:text-gray-400">
                                         {{ $levelItem->sections->pluck('title')->implode(' · ') }}
                                     </span>
                                 </span>
 
                                 @if ($isCompleted)
-                                    <span class="flex-none rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700 dark:bg-green-900/40 dark:text-green-300">Complete</span>
+                                    <span class="flex-none rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-700 dark:bg-green-900/40 dark:text-green-300">Complete</span>
                                 @elseif (! $isUnlocked)
-                                    <span class="flex-none rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-500 dark:bg-gray-700 dark:text-gray-400">{{ $isNextUp ? 'Coming up' : 'Locked' }}</span>
+                                    <span class="flex-none rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold text-gray-500 dark:bg-gray-700 dark:text-gray-400">{{ $isNextUp ? 'Coming up' : 'Locked' }}</span>
                                 @else
-                                    <span class="flex-none rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">{{ $levelHasStarted ? 'Continue' : 'Start' }}</span>
+                                    <span class="flex-none rounded-full bg-indigo-100 px-3 py-1 text-sm font-semibold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">{{ $levelHasStarted ? 'Continue' : 'Start' }}</span>
                                 @endif
 
                                 <x-icons.chevron-left class="h-4 w-4 flex-none text-gray-400 transition-transform duration-200" x-bind:class="openLevel === {{ $levelItem->number }} ? '-rotate-90' : 'rotate-90'" />
@@ -170,7 +170,7 @@
 
                         <div x-show="{{ $isCurrent ? 'true' : 'openLevel === '.$levelItem->number }}" x-cloak x-transition class="border-t border-gray-100 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-900/40">
                             @unless ($isUnlocked)
-                                <p class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                                <p class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
                                     <x-icons.lock class="h-3.5 w-3.5" />
                                     Preview only &mdash; complete level {{ $levelItem->number - 1 }} to watch and read this material.
                                 </p>
@@ -216,21 +216,21 @@
                                                         @endif
 
                                                         <span class="min-w-0 flex-1">
-                                                            <span class="block truncate text-xs font-semibold text-gray-900 dark:text-white">{{ $lessonLabel }}</span>
+                                                            <span class="block truncate text-sm font-semibold text-gray-900 dark:text-white">{{ $lessonLabel }}</span>
                                                             @if (! $lessonIsLocked && $lessonQuestionCount)
-                                                                <span class="block truncate text-[11px] text-gray-500 dark:text-gray-400">{{ $lessonQuestionCount }} question{{ $lessonQuestionCount === 1 ? '' : 's' }}</span>
+                                                                <span class="block truncate text-xs text-gray-500 dark:text-gray-400">{{ $lessonQuestionCount }} question{{ $lessonQuestionCount === 1 ? '' : 's' }}</span>
                                                             @endif
                                                         </span>
                                                     </button>
 
                                                     @if ($lessonIsDone)
-                                                        <span class="flex-none rounded-full bg-green-100 px-3 py-1 text-[11px] font-semibold text-green-700 dark:bg-green-900/40 dark:text-green-300">Done</span>
+                                                        <span class="flex-none rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700 dark:bg-green-900/40 dark:text-green-300">Done</span>
                                                     @elseif ($lessonIsLocked)
-                                                        <span class="flex-none rounded-full bg-gray-100 px-3 py-1 text-[11px] font-semibold text-gray-400 dark:bg-gray-700 dark:text-gray-500">Locked</span>
+                                                        <span class="flex-none rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-400 dark:bg-gray-700 dark:text-gray-500">Locked</span>
                                                     @else
                                                         {{-- Same destination and distraction-free mode as the "Continue
                                                         Learning" card up top, instead of just expanding in place. --}}
-                                                        <a href="{{ route('student.tracks.learn', [$track, $levelItem, $lesson]) }}?focus=1" class="flex-none rounded-full bg-indigo-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-indigo-500">{{ $lessonHasStarted ? 'Continue' : 'Start' }}</a>
+                                                        <a href="{{ route('student.tracks.learn', [$track, $levelItem, $lesson]) }}?focus=1" class="flex-none rounded-full bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-500">{{ $lessonHasStarted ? 'Continue' : 'Start' }}</a>
                                                     @endif
 
                                                     @unless ($lessonIsLocked)
