@@ -5,7 +5,7 @@
             openLesson: new URLSearchParams(location.search).get('open_lesson')
                 ? Number(new URLSearchParams(location.search).get('open_lesson'))
                 : {{ $resumeNode?->type === 'lesson' && $resumeNode->section->level_id === $level->id ? $resumeNode->lesson->id : 'null' }},
-            search: '', changeLevelOpen: false, selTrack: '{{ $track->track_code }}', selLevel: {{ $level->number }},
+            changeLevelOpen: false, selTrack: '{{ $track->track_code }}', selLevel: {{ $level->number }},
             advanceTo(target) {
                 if (! target) { window.location.reload(); return; }
 
@@ -25,9 +25,18 @@
                 this.$nextTick(() => lessonEl.scrollIntoView({ behavior: 'smooth', block: 'start' }));
             },
         }"
+        x-init="
+            distractionFree = openLesson !== null;
+            $watch('openLesson', value => { distractionFree = value !== null });
+        "
         @lesson-advance.window="advanceTo($event.detail)"
         class="max-w-4xl"
     >
+        <a href="{{ route('student.course') }}" class="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400">
+            <x-icons.chevron-left class="h-3.5 w-3.5" />
+            Back to Course Overview
+        </a>
+
         @if ($subscription)
             @php
                 $daysLeft = max(0, now()->startOfDay()->diffInDays($subscription->expires_at->copy()->startOfDay(), false));
@@ -81,18 +90,7 @@
         </div>
 
         <div id="level-list" class="mt-6 scroll-mt-20">
-            <div class="flex flex-wrap items-center gap-3">
-                <div class="relative min-w-0 flex-1">
-                    <input
-                        type="search"
-                        x-model="search"
-                        placeholder="Search levels"
-                        class="w-full rounded-full border-gray-300 py-2 px-4 text-base dark:border-gray-600 dark:bg-gray-800 dark:text-white"
-                    >
-                </div>
-            </div>
-
-            <div class="mt-4 divide-y divide-gray-100 overflow-hidden rounded-xl border-2 border-indigo-300 bg-white dark:divide-gray-700 dark:border-indigo-700 dark:bg-gray-800">
+            <div class="divide-y divide-gray-100 overflow-hidden rounded-xl border-2 border-indigo-300 bg-white dark:divide-gray-700 dark:border-indigo-700 dark:bg-gray-800">
                 @foreach ($allLevels as $levelItem)
                     @php
                         $status = $levelStatuses[$levelItem->number];
@@ -105,9 +103,9 @@
                         $isInWindow = $levelItem->number >= $level->number - 1 && $levelItem->number <= $level->number + 1;
                     @endphp
 
+                    @if ($isInWindow)
                     <div
                         id="level-{{ $levelItem->number }}"
-                        x-show="search === '' ? {{ $isInWindow ? 'true' : 'false' }} : {{ \Illuminate\Support\Js::from(strtolower($levelItem->number.' '.$levelItem->title)) }}.includes(search.toLowerCase())"
                         class="scroll-mt-20 {{ $isCurrent ? 'bg-indigo-50/60 dark:bg-indigo-900/20' : '' }}"
                     >
                         @php
@@ -265,6 +263,7 @@
                             @endunless
                         </div>
                     </div>
+                    @endif
                 @endforeach
             </div>
         </div>
