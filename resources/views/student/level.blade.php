@@ -99,11 +99,15 @@
                         $isUnlocked = $status['unlocked'];
                         $isCompleted = $status['completed'];
                         $isCurrent = $levelItem->id === $level->id;
+                        $isNextUp = $levelItem->number === $level->number + 1;
+                        // Only show the one level just completed, the current
+                        // level, and the one coming up next — not the whole track.
+                        $isInWindow = $levelItem->number >= $level->number - 1 && $levelItem->number <= $level->number + 1;
                     @endphp
 
                     <div
                         id="level-{{ $levelItem->number }}"
-                        x-show="search === '' || {{ \Illuminate\Support\Js::from(strtolower($levelItem->number.' '.$levelItem->title)) }}.includes(search.toLowerCase())"
+                        x-show="search === '' ? {{ $isInWindow ? 'true' : 'false' }} : {{ \Illuminate\Support\Js::from(strtolower($levelItem->number.' '.$levelItem->title)) }}.includes(search.toLowerCase())"
                         class="scroll-mt-20 {{ $isCurrent ? 'bg-indigo-50/60 dark:bg-indigo-900/20' : '' }}"
                     >
                         @php
@@ -155,7 +159,7 @@
                                 @if ($isCompleted)
                                     <span class="flex-none rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700 dark:bg-green-900/40 dark:text-green-300">Complete</span>
                                 @elseif (! $isUnlocked)
-                                    <span class="flex-none rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-500 dark:bg-gray-700 dark:text-gray-400">Locked</span>
+                                    <span class="flex-none rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-500 dark:bg-gray-700 dark:text-gray-400">{{ $isNextUp ? 'Coming up' : 'Locked' }}</span>
                                 @else
                                     <span class="flex-none rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">{{ $levelHasStarted ? 'Continue' : 'Start' }}</span>
                                 @endif
