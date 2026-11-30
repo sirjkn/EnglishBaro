@@ -94,12 +94,8 @@
                         $isCompleted = $status['completed'];
                         $isCurrent = $levelItem->id === $level->id;
                         $isNextUp = $levelItem->number === $level->number + 1;
-                        // Only show the one level just completed, the current
-                        // level, and the one coming up next — not the whole track.
-                        $isInWindow = $levelItem->number >= $level->number - 1 && $levelItem->number <= $level->number + 1;
                     @endphp
 
-                    @if ($isInWindow)
                     <div
                         id="level-{{ $levelItem->number }}"
                         class="scroll-mt-20 {{ $isCurrent ? 'bg-indigo-50/60 dark:bg-indigo-900/20' : '' }}"
@@ -118,9 +114,6 @@
                                         @if ($levelItem->number === 1)
                                             <span class="flex-none rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:bg-gray-700 dark:text-gray-300">Starting Point</span>
                                         @endif
-                                    </span>
-                                    <span class="block truncate text-base text-gray-500 dark:text-gray-400">
-                                        {{ $levelItem->sections->pluck('title')->implode(' · ') }}
                                     </span>
                                 </span>
                             </div>
@@ -144,9 +137,6 @@
                                         @if ($levelItem->number === 1)
                                             <span class="flex-none rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:bg-gray-700 dark:text-gray-300">Starting Point</span>
                                         @endif
-                                    </span>
-                                    <span class="block truncate text-base text-gray-500 dark:text-gray-400">
-                                        {{ $levelItem->sections->pluck('title')->implode(' · ') }}
                                     </span>
                                 </span>
 
@@ -211,9 +201,6 @@
 
                                                         <span class="min-w-0 flex-1">
                                                             <span class="block truncate text-base font-semibold text-gray-900 dark:text-white">{{ $lessonLabel }}</span>
-                                                            @if (! $lessonIsLocked && $lessonQuestionCount)
-                                                                <span class="block truncate text-sm text-gray-500 dark:text-gray-400">{{ $lessonQuestionCount }} question{{ $lessonQuestionCount === 1 ? '' : 's' }}</span>
-                                                            @endif
                                                         </span>
                                                     </button>
 
@@ -259,7 +246,6 @@
                             @endunless
                         </div>
                     </div>
-                    @endif
                 @endforeach
             </div>
         </div>
