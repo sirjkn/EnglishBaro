@@ -11,6 +11,22 @@
         </div>
 
         <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="rounded-xl border-2 border-indigo-300 bg-white p-5 dark:border-indigo-700 dark:bg-gray-800">
+                <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                    <x-icons.medal class="h-5 w-5" />
+                </span>
+
+                <h2 class="mt-3 text-base font-bold text-gray-900 dark:text-white">Placement Test</h2>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Find or change the track and level you start on.</p>
+
+                <div class="mt-4 flex items-center justify-between">
+                    <span></span>
+                    <a href="{{ route('student.placement-test') }}" class="rounded-full bg-teal-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-teal-600">
+                        Start test
+                    </a>
+                </div>
+            </div>
+
             @foreach ($categories as $key => $category)
                 <div class="rounded-xl border-2 border-indigo-300 bg-white p-5 dark:border-indigo-700 dark:bg-gray-800">
                     <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300">

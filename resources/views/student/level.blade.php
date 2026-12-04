@@ -58,21 +58,21 @@
         <div class="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-stretch">
             <div class="flex flex-col justify-center rounded-xl border-2 border-indigo-300 bg-white p-6 dark:border-indigo-700 dark:bg-gray-800">
                 <p class="text-xs font-bold uppercase tracking-wide text-gray-400 sm:text-sm">Continue Learning</p>
-                <div class="mt-4 flex items-center gap-4">
+                <div class="mt-4 flex flex-wrap items-center gap-4">
                     <span class="flex h-14 w-14 flex-none items-center justify-center rounded-lg bg-indigo-600 text-lg font-bold text-white">{{ $track->track_code }}</span>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-lg font-bold text-gray-900 sm:text-xl dark:text-white">{{ $resumeNode->section->title ?? 'Grammar' }} &mdash; Level {{ $level->number }}</p>
-                        <p class="truncate text-base text-gray-500 dark:text-gray-400">{{ $resumeNode->lesson->title ?? $level->title }}</p>
+                        <p class="truncate text-lg font-bold text-gray-900 sm:text-xl dark:text-white">{{ $resumeNode->section->title ?? 'Grammar' }} &mdash; Level {{ $resumeLevel->number }}</p>
+                        <p class="truncate text-base text-gray-500 dark:text-gray-400">{{ $resumeNode->lesson->title ?? $resumeLevel->title }}</p>
                     </div>
                     @if ($resumeStep && $resumeNode?->lesson)
                         <button
                             type="button"
                             @click="
-                                openLevel = {{ $level->number }};
+                                openLevel = {{ $resumeLevel->number }};
                                 openLesson = {{ $resumeNode->lesson->id }};
                                 $nextTick(() => document.querySelector('[data-lesson-id=\'{{ $resumeNode->lesson->id }}\']')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
                             "
-                            class="flex flex-none items-center gap-1.5 rounded-lg bg-indigo-600 px-5 py-2.5 text-base font-semibold text-white hover:bg-indigo-500"
+                            class="flex w-full flex-none items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-5 py-2.5 text-base font-semibold text-white hover:bg-indigo-500 sm:w-auto sm:justify-start"
                         >
                             {{ $hasStartedTrack ? 'Continue' : 'Start' }}
                             <x-icons.chevron-right class="h-4 w-4" />

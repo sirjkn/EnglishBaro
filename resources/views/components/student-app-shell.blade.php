@@ -104,9 +104,8 @@
                 'divider' => false,
                 'items' => [
                     ['route' => 'student.course', 'label' => 'Course', 'icon' => 'book-open'],
-                    ['route' => 'student.more-practice', 'label' => 'More Practice', 'icon' => 'pencil'],
-                    ['route' => 'student.placement-test', 'label' => 'Placement Test', 'icon' => 'medal'],
-                ],
+                    ['route' => 'student.more-practice', 'label' => 'More Practice', 'icon' => 'pencil', 'extraActive' => ['student.placement-test']],
+],
             ],
             [
                 'label' => null,
@@ -150,7 +149,11 @@
                                @if ($item['external'] ?? false) target="_blank" rel="noopener noreferrer" @endif
                                :title="collapsed ? '{{ $item['label'] }}' : ''"
                                :class="collapsed ? 'justify-center px-0' : 'justify-start'"
-                               class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ ! ($item['external'] ?? false) && (request()->routeIs($item['route']) || request()->routeIs($item['route'].'.*')) ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300' : 'text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700' }}">
+                               @php
+                                   $isActive = ! ($item['external'] ?? false) && (request()->routeIs($item['route']) || request()->routeIs($item['route'].'.*')
+                                       || collect($item['extraActive'] ?? [])->contains(fn ($r) => request()->routeIs($r) || request()->routeIs($r.'.*')));
+                               @endphp
+                               class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ $isActive ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300' : 'text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700' }}">
                                 <x-dynamic-component :component="'icons.'.$item['icon']" class="h-4 w-4 shrink-0" />
                                 <span x-show="!collapsed" x-cloak>{{ $item['label'] }}</span>
                             </a>

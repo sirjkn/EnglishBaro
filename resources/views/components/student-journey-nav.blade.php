@@ -4,7 +4,6 @@
             ['route' => 'home', 'label' => 'Account', 'icon' => 'home', 'params' => ['account' => 1]],
             ['route' => 'student.course', 'label' => 'Course', 'icon' => 'book-open'],
             ['route' => 'student.more-practice', 'label' => 'More Practice', 'icon' => 'pencil'],
-            ['route' => 'student.placement-test', 'label' => 'Placement Test', 'icon' => 'medal'],
             ['route' => 'student.account', 'label' => 'Sessions', 'icon' => 'user-circle'],
             ['route' => 'student.payments', 'label' => 'Payment', 'icon' => 'credit-card'],
             ['route' => 'student.help', 'label' => 'Help', 'icon' => 'desk-phone'],

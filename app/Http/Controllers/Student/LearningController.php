@@ -85,6 +85,33 @@ class LearningController extends Controller
             ? ! $completedLessonIds->contains($node->lesson->id)
             : ! $checkedAssessmentIds->contains($node->assessment->id));
 
+        $resumeLevel = $level;
+
+        // The level being viewed may already be fully finished (e.g. a
+        // checkpoint level a student jumped back to), in which case there's
+        // nothing left to resume inside it — look ahead to wherever the
+        // student's actual next unfinished step in the track is instead, so
+        // Continue Learning always has somewhere to send them.
+        if (! $resumeNode) {
+            $levelStatusesForResume = $levelAccess->statusesFor($enrollment, $track);
+            $nextLevelStatus = collect($levelStatusesForResume)->first(
+                fn ($status) => $status['unlocked'] && ! $status['completed']
+            );
+            $fallbackLevel = $nextLevelStatus['level'] ?? null;
+
+            if ($fallbackLevel && $fallbackLevel->id !== $level->id) {
+                $fallbackNodes = $sequence->nodes($fallbackLevel);
+                $fallbackResumeNode = $fallbackNodes->first(fn ($node) => $node->type === 'lesson'
+                    ? ! $completedLessonIds->contains($node->lesson->id)
+                    : ! $checkedAssessmentIds->contains($node->assessment->id));
+
+                if ($fallbackResumeNode) {
+                    $resumeNode = $fallbackResumeNode;
+                    $resumeLevel = $fallbackLevel;
+                }
+            }
+        }
+
         // All tracks are unlocked by the same single payment, so there's one
         // subscription clock for the whole course rather than one per track
         // — show whichever active subscription expires soonest.
@@ -122,11 +149,12 @@ class LearningController extends Controller
             'levelStatuses' => $levelStatuses,
             'completedLevelsCount' => $completedLevelsCount,
             'resumeNode' => $resumeNode,
+            'resumeLevel' => $resumeLevel,
             // Only a student who has actually opened a lesson before is
             // "resuming" — otherwise the highlighted next step is their
             // very first one, so it should say "Start", not "Resume".
             'hasStartedTrack' => $enrollment->last_viewed_lesson_id !== null,
-            'resumeStep' => $this->stepLink($track, $level, $resumeNode, 'Resume'),
+            'resumeStep' => $this->stepLink($track, $resumeLevel, $resumeNode, 'Resume'),
             'stats' => $this->trackStats($allLevels, $completedLessonIds, $checkedAssessmentIds),
             'nextTrack' => $this->nextTrackAfter($track),
             'subscription' => $subscription,
