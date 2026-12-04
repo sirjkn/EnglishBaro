@@ -4,10 +4,10 @@
             $mobilePrimaryNav = [
                 ['route' => 'student.course', 'label' => 'Course', 'icon' => 'book-open', 'active' => request()->routeIs('student.course')],
                 ['route' => 'student.more-practice', 'label' => 'More Practice', 'icon' => 'pencil', 'active' => request()->routeIs('student.more-practice*') || request()->routeIs('student.placement-test*')],
-                ['route' => 'student.payments', 'label' => 'Payments', 'icon' => 'credit-card', 'active' => request()->routeIs('student.payments')],
+                ['route' => 'student.account', 'label' => 'Sessions', 'icon' => 'clock', 'active' => request()->routeIs('student.account')],
             ];
             $mobileMoreNav = [
-                ['route' => 'student.account', 'label' => 'Sessions', 'icon' => 'clock'],
+                ['route' => 'student.payments', 'label' => 'Payments', 'icon' => 'credit-card'],
                 ['route' => 'home', 'label' => 'Account', 'icon' => 'user-circle', 'params' => ['account' => 1]],
                 ['route' => 'student.notifications', 'label' => 'Notifications', 'icon' => 'bell'],
                 ['route' => 'student.support.index', 'label' => 'Support', 'icon' => 'desk-phone'],

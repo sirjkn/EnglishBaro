@@ -273,7 +273,7 @@
                 <p class="mt-3 text-xs font-bold uppercase tracking-wide text-gray-400">Track</p>
                 <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                     @foreach ($pickerTracks as $pickerTrack)
-                        <button type="button" @click="selTrack = '{{ $pickerTrack->track_code }}'"
+                        <button type="button" @click="selTrack = '{{ $pickerTrack->track_code }}'; selLevel = 1"
                                 class="rounded-md border px-2.5 py-1 text-xs"
                                 :class="selTrack === '{{ $pickerTrack->track_code }}' ? 'border-indigo-500 bg-indigo-50 font-bold text-indigo-700 dark:border-indigo-400 dark:bg-indigo-900/30 dark:text-indigo-200' : 'border-gray-300 font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700'">
                             {{ $pickerTrack->track_code }}
