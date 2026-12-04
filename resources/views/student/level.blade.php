@@ -37,12 +37,12 @@
             @php
                 $daysLeft = max(0, now()->startOfDay()->diffInDays($subscription->expires_at->copy()->startOfDay(), false));
             @endphp
-            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm dark:bg-amber-900/20">
-                <div class="flex items-center gap-2 text-amber-800 dark:text-amber-300">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-orange-50 px-4 py-3 text-sm dark:bg-orange-900/20">
+                <div class="flex items-center gap-2 text-orange-800 dark:text-orange-300">
                     <x-icons.clock class="h-4 w-4 flex-none" />
                     <span><span class="font-bold">{{ $daysLeft }} days left</span> &middot; Your access ends on {{ $subscription->expires_at->format('j F Y') }}.</span>
                 </div>
-                <a href="{{ route('student.payments') }}" class="flex-none rounded-full bg-amber-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-amber-800">Renew</a>
+                <a href="{{ route('student.payments') }}" class="flex-none rounded-full bg-orange-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-orange-500">Renew</a>
             </div>
         @endif
 
