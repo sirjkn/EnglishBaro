@@ -48,11 +48,21 @@ class MyTrackController extends Controller
     }
 
     /**
-     * The first unlocked level the student hasn't finished yet, or the last
-     * level in the track if everything's complete.
+     * Wherever the student actually left off, not just the first unfinished
+     * level in order — a student who jumped ahead to a checkpoint level
+     * (e.g. level 10) without finishing 1-9 should land back on level 10,
+     * not get bounced back to level 1.
      */
     private function currentLevelFor(Enrollment $enrollment, Track $track, LevelAccessService $levelAccess): ?Level
     {
+        if ($enrollment->last_viewed_lesson_id) {
+            $lastViewedLevel = $enrollment->lastViewedLesson?->section?->level;
+
+            if ($lastViewedLevel && $lastViewedLevel->track_id === $track->id) {
+                return $lastViewedLevel;
+            }
+        }
+
         $statuses = $levelAccess->statusesFor($enrollment, $track);
 
         $current = collect($statuses)->first(fn ($status) => $status['unlocked'] && ! $status['completed']);

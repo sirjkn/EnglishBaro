@@ -32,6 +32,8 @@ class DashboardRedirectController extends Controller
             return redirect()->route('student.tracks.learn', [$enrollment->track, $level, $lesson]);
         }
 
-        return redirect()->route('home');
+        // Course is the home page: a student with nothing in progress yet
+        // lands on their course overview, not the Account/profile page.
+        return redirect()->route('student.course');
     }
 }

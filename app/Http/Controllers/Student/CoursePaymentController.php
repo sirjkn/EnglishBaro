@@ -9,6 +9,7 @@ use App\Models\Enrollment;
 use App\Models\Payment;
 use App\Models\Subscription;
 use App\Services\RegionPricingService;
+use App\Services\TrackProgressService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,7 +26,7 @@ class CoursePaymentController extends Controller
      * course, the same state a real gateway's webhook would eventually
      * produce. One payment, one course, every unit inside it unlocked.
      */
-    public function pay(Request $request, Course $course, RegionPricingService $regionPricingService): RedirectResponse
+    public function pay(Request $request, Course $course, RegionPricingService $regionPricingService, TrackProgressService $trackProgressService): RedirectResponse
     {
         $this->authorize('enroll', $course);
 
@@ -40,7 +41,7 @@ class CoursePaymentController extends Controller
         $tracks = $course->tracks()->where('status', 'published')->get();
         $entryTrack = $course->defaultTrack() ?? $tracks->first();
 
-        DB::transaction(function () use ($user, $course, $tracks, $entryTrack, $validated, $region, $amount) {
+        DB::transaction(function () use ($user, $course, $tracks, $entryTrack, $validated, $region, $amount, $trackProgressService) {
             $payment = Payment::query()->create([
                 'transaction_id' => 'EB-'.Str::upper(Str::random(12)),
                 'user_id' => $user->id,
@@ -74,6 +75,12 @@ class CoursePaymentController extends Controller
                         'region' => $region,
                     ]
                 );
+
+                // Without this, the course card's progress bar shows "0 / 0
+                // levels" (not "0 / 100") until the student finishes their
+                // first lesson, since a TrackProgress row otherwise doesn't
+                // exist yet to read the real totals from.
+                $trackProgressService->recalculate($user, $track, $enrollment);
             }
 
             AppNotification::create([

@@ -101,13 +101,20 @@
         $studentNavGroups = [
             [
                 'label' => null,
+                'divider' => false,
                 'items' => [
-                    ['route' => 'home', 'label' => 'Account', 'icon' => 'home'],
                     ['route' => 'student.course', 'label' => 'Course', 'icon' => 'book-open'],
-                    ['route' => 'student.more-practice', 'label' => 'More Practice', 'icon' => 'medal'],
+                    ['route' => 'student.more-practice', 'label' => 'More Practice', 'icon' => 'pencil'],
                     ['route' => 'student.placement-test', 'label' => 'Placement Test', 'icon' => 'medal'],
-                    ['route' => 'student.account', 'label' => 'Sessions', 'icon' => 'user-circle'],
+                ],
+            ],
+            [
+                'label' => null,
+                'divider' => true,
+                'items' => [
+                    ['route' => 'student.account', 'label' => 'Sessions', 'icon' => 'clock'],
                     ['route' => 'student.payments', 'label' => 'Payment', 'icon' => 'credit-card'],
+                    ['route' => 'home', 'label' => 'Account', 'icon' => 'user-circle', 'params' => ['account' => 1]],
                     ['route' => 'student.help', 'label' => 'Help', 'icon' => 'desk-phone'],
                 ],
             ],
@@ -133,13 +140,13 @@
 
         <nav class="space-y-4 overflow-y-auto overflow-x-hidden p-4" style="max-height: calc(100vh - 4rem)">
             @foreach ($studentNavGroups as $group)
-                <div>
+                <div class="{{ ($group['divider'] ?? false) ? 'border-t border-gray-200 pt-3 dark:border-gray-700' : '' }}">
                     @if ($group['label'])
                         <p class="px-3 pb-1 text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400" x-show="!collapsed" x-cloak>{{ $group['label'] }}</p>
                     @endif
                     <div class="space-y-1">
                         @foreach ($group['items'] as $item)
-                            <a href="{{ $item['external'] ?? false ? $item['href'] : route($item['route']) }}"
+                            <a href="{{ $item['external'] ?? false ? $item['href'] : route($item['route'], $item['params'] ?? []) }}"
                                @if ($item['external'] ?? false) target="_blank" rel="noopener noreferrer" @endif
                                :title="collapsed ? '{{ $item['label'] }}' : ''"
                                :class="collapsed ? 'justify-center px-0' : 'justify-start'"

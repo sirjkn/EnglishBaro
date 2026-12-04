@@ -30,7 +30,7 @@
     >
         <a href="{{ route('student.course') }}" class="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400">
             <x-icons.chevron-left class="h-3.5 w-3.5" />
-            Back to Course Overview
+            Back to Courses
         </a>
 
         @if ($subscription)
@@ -64,11 +64,19 @@
                         <p class="truncate text-lg font-bold text-gray-900 sm:text-xl dark:text-white">{{ $resumeNode->section->title ?? 'Grammar' }} &mdash; Level {{ $level->number }}</p>
                         <p class="truncate text-base text-gray-500 dark:text-gray-400">{{ $resumeNode->lesson->title ?? $level->title }}</p>
                     </div>
-                    @if ($resumeStep)
-                        <a href="{{ $resumeStep['url'] }}?focus=1" class="flex flex-none items-center gap-1.5 rounded-lg bg-indigo-600 px-5 py-2.5 text-base font-semibold text-white hover:bg-indigo-500">
+                    @if ($resumeStep && $resumeNode?->lesson)
+                        <button
+                            type="button"
+                            @click="
+                                openLevel = {{ $level->number }};
+                                openLesson = {{ $resumeNode->lesson->id }};
+                                $nextTick(() => document.querySelector('[data-lesson-id=\'{{ $resumeNode->lesson->id }}\']')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+                            "
+                            class="flex flex-none items-center gap-1.5 rounded-lg bg-indigo-600 px-5 py-2.5 text-base font-semibold text-white hover:bg-indigo-500"
+                        >
                             {{ $hasStartedTrack ? 'Continue' : 'Start' }}
                             <x-icons.chevron-right class="h-4 w-4" />
-                        </a>
+                        </button>
                     @endif
                 </div>
             </div>
@@ -306,9 +314,13 @@
     @push('scripts')
         <script>
             document.addEventListener('DOMContentLoaded', () => {
+                // Only jump down the page when arriving to resume a specific
+                // lesson — a plain visit to the level page should land at the
+                // top, where the access-expiry banner and Continue Learning
+                // card are, not scrolled straight to the level list.
                 const openLessonId = new URLSearchParams(location.search).get('open_lesson');
                 const lessonEl = openLessonId && document.querySelector('[data-lesson-id="' + openLessonId + '"]');
-                (lessonEl || document.getElementById('level-{{ $level->number }}'))?.scrollIntoView({ block: 'start' });
+                lessonEl?.scrollIntoView({ block: 'start' });
             });
         </script>
     @endpush

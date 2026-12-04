@@ -10,14 +10,23 @@ use App\Models\Media;
 use App\Models\Testimonial;
 use App\Services\RegionPricingService;
 use App\Services\StudentDashboardSummaryService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function __invoke(Request $request, RegionPricingService $regionPricingService, StudentDashboardSummaryService $dashboardSummary): View
+    public function __invoke(Request $request, RegionPricingService $regionPricingService, StudentDashboardSummaryService $dashboardSummary): View|RedirectResponse
     {
+        // Course is the student home page — a logged-in student landing on
+        // "/" goes straight there. The "Account" nav link still points here
+        // too, so it passes ?account=1 to see this page's own content
+        // instead of being bounced back to Course.
+        if (Auth::check() && Auth::user()->isStudent() && ! $request->boolean('account')) {
+            return redirect()->route('student.course');
+        }
+
         $featuredCourses = Course::query()
             ->where('status', 'published')
             ->where('is_featured', true)

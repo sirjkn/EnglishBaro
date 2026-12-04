@@ -44,7 +44,7 @@
          })"
          x-init="distractionFree = true">
         <a href="{{ route('student.course') }}" class="text-lg font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
-            &larr; Back to Course Overview
+            &larr; Back to Courses
         </a>
 
         @php

@@ -2,14 +2,14 @@
     @if (auth()->user()->user_type === 'student')
         @php
             $mobilePrimaryNav = [
-                ['route' => 'home', 'label' => 'Account', 'icon' => 'home', 'active' => request()->routeIs('home')],
                 ['route' => 'student.course', 'label' => 'Course', 'icon' => 'book-open', 'active' => request()->routeIs('student.course')],
                 ['route' => 'student.placement-test', 'label' => 'Placement Test', 'icon' => 'medal', 'active' => request()->routeIs('student.placement-test*')],
                 ['route' => 'student.payments', 'label' => 'Payments', 'icon' => 'credit-card', 'active' => request()->routeIs('student.payments')],
             ];
             $mobileMoreNav = [
-                ['route' => 'student.more-practice', 'label' => 'More Practice', 'icon' => 'medal'],
-                ['route' => 'student.account', 'label' => 'Sessions', 'icon' => 'user-circle'],
+                ['route' => 'student.more-practice', 'label' => 'More Practice', 'icon' => 'pencil'],
+                ['route' => 'student.account', 'label' => 'Sessions', 'icon' => 'clock'],
+                ['route' => 'home', 'label' => 'Account', 'icon' => 'user-circle', 'params' => ['account' => 1]],
                 ['route' => 'student.notifications', 'label' => 'Notifications', 'icon' => 'bell'],
                 ['route' => 'student.support.index', 'label' => 'Support', 'icon' => 'desk-phone'],
             ];
@@ -24,7 +24,7 @@
             <div x-show="moreOpen" x-cloak x-transition
                  class="fixed inset-x-0 bottom-16 z-50 mx-3 rounded-xl border border-black/10 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-gray-800">
                 @foreach ($mobileMoreNav as $item)
-                    <a href="{{ route($item['route']) }}"
+                    <a href="{{ route($item['route'], $item['params'] ?? []) }}"
                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs($item['route']) || request()->routeIs($item['route'].'.*') ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300' : 'text-gray-700 dark:text-gray-200' }}">
                         <x-dynamic-component :component="'icons.'.$item['icon']" class="h-4 w-4" />
                         {{ $item['label'] }}
