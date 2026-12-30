@@ -64,6 +64,7 @@
                                 'items' => [
                                     ['route' => 'admin.courses.index', 'label' => 'Courses', 'icon' => 'book-open', 'module' => 'tracks'],
                                     ['route' => 'admin.tracks.index', 'label' => 'Course Tracks', 'icon' => 'book-open', 'module' => 'tracks'],
+                                    ['route' => 'admin.media-library.index', 'label' => 'Media Library', 'icon' => 'photo', 'module' => 'tracks'],
                                     ['route' => 'admin.enrollments.index', 'label' => 'Enrollments', 'icon' => 'user-plus', 'module' => 'enrollments'],
                                     ['route' => 'admin.placement-test.index', 'label' => 'Placement Test', 'icon' => 'medal', 'module' => 'placement-test'],
                                     ['route' => 'admin.practice-questions.index', 'label' => 'More Practice', 'icon' => 'pencil', 'module' => 'more-practice'],

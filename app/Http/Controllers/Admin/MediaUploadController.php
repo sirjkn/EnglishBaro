@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Media;
 use App\Services\MediaService;
 use App\Services\MuxService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,6 +14,16 @@ use Illuminate\Support\Facades\Auth;
 class MediaUploadController extends Controller
 {
     private const ALLOWED_TYPES = ['video', 'audio', 'image', 'document'];
+
+    public function index(): View
+    {
+        $media = Media::query()
+            ->withCount('resources')
+            ->latest()
+            ->paginate(30);
+
+        return view('admin.media-library.index', compact('media'));
+    }
 
     public function store(Request $request, MediaService $mediaService): JsonResponse
     {

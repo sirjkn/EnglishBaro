@@ -48,6 +48,7 @@ Route::middleware(['auth', 'verified', 'admin'])
             Route::put('tracks/{track}', [TrackController::class, 'update'])->name('tracks.update');
             Route::delete('tracks/{track}', [TrackController::class, 'destroy'])->name('tracks.destroy');
 
+            Route::get('media-library', [MediaUploadController::class, 'index'])->name('media-library.index');
             Route::post('media-uploads', [MediaUploadController::class, 'store'])->name('media-uploads.store');
             Route::delete('media-uploads/{media}', [MediaUploadController::class, 'destroy'])->name('media-uploads.destroy');
             Route::get('media-uploads/mux-assets', [MediaUploadController::class, 'muxAssets'])->name('media-uploads.mux-assets');
