@@ -78,6 +78,36 @@ class MediaUploadController extends Controller
         return response()->json(['deleted' => true]);
     }
 
+    public function bulkDestroy(Request $request, MediaService $mediaService): JsonResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ]);
+
+        $items = Media::query()
+            ->whereIn('id', $validated['ids'])
+            ->where('created_by', auth()->id())
+            ->withCount('resources')
+            ->get();
+
+        $deleted = [];
+        $skipped = [];
+
+        foreach ($items as $media) {
+            if ($media->resources_count > 0) {
+                $skipped[] = $media->id;
+
+                continue;
+            }
+
+            $mediaService->delete($media);
+            $deleted[] = $media->id;
+        }
+
+        return response()->json(['deleted' => $deleted, 'skipped' => $skipped]);
+    }
+
     /**
      * Previously-uploaded local files (images/documents) the admin can
      * reattach instead of uploading the same file again.
