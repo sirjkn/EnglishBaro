@@ -15,6 +15,55 @@ class MuxService
     private const POLL_DELAY_SECONDS = 1;
 
     /**
+     * Create a direct upload URL so the browser can send the file straight
+     * to Mux, instead of proxying the whole file through our own server
+     * (which doubled the transfer and made uploads much slower than Mux's
+     * own uploader).
+     *
+     * @return array{upload_id: string, upload_url: string}
+     */
+    public function createDirectUpload(?string $title = null, ?string $origin = null): array
+    {
+        $upload = $this->client()->post('/video/v1/uploads', [
+            'new_asset_settings' => [
+                'playback_policy' => ['public'],
+                'passthrough' => $title,
+                'meta' => $title ? ['title' => $title] : null,
+            ],
+            'cors_origin' => $origin ?: '*',
+        ]);
+
+        if ($upload->failed()) {
+            throw ValidationException::withMessages([
+                'file' => 'Could not start the upload to Mux. Please try again.',
+            ]);
+        }
+
+        return [
+            'upload_id' => $upload->json('data.id'),
+            'upload_url' => $upload->json('data.url'),
+        ];
+    }
+
+    /**
+     * Once the browser has PUT the file straight to Mux, resolve the
+     * resulting asset (the heavy transfer is already done by this point, so
+     * the polling here is short).
+     *
+     * @return array{asset_id: ?string, playback_id: ?string, ready: bool}
+     */
+    public function completeDirectUpload(string $uploadId): array
+    {
+        $assetId = $this->pollForAssetId($uploadId);
+
+        if (! $assetId) {
+            return ['asset_id' => null, 'playback_id' => null, 'ready' => false];
+        }
+
+        return $this->pollForPlaybackId($assetId);
+    }
+
+    /**
      * Upload a file to Mux and wait briefly for the asset to be created.
      *
      * @return array{asset_id: ?string, playback_id: ?string, ready: bool}

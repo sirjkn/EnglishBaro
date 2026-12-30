@@ -50,6 +50,8 @@ Route::middleware(['auth', 'verified', 'admin'])
 
             Route::get('media-library', [MediaUploadController::class, 'index'])->name('media-library.index');
             Route::post('media-uploads', [MediaUploadController::class, 'store'])->name('media-uploads.store');
+            Route::post('media-uploads/direct-upload', [MediaUploadController::class, 'directUpload'])->name('media-uploads.direct-upload');
+            Route::post('media-uploads/from-direct-upload', [MediaUploadController::class, 'fromDirectUpload'])->name('media-uploads.from-direct-upload');
             Route::delete('media-uploads/bulk', [MediaUploadController::class, 'bulkDestroy'])->name('media-uploads.bulk-destroy');
             Route::delete('media-uploads/{media}', [MediaUploadController::class, 'destroy'])->name('media-uploads.destroy');
             Route::get('media-uploads/mux-assets', [MediaUploadController::class, 'muxAssets'])->name('media-uploads.mux-assets');

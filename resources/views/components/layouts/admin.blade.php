@@ -25,6 +25,8 @@
 
         <script>
             window.adminMediaUploadUrl = @json(route('admin.media-uploads.store', [], false));
+            window.adminMuxDirectUploadUrl = @json(route('admin.media-uploads.direct-upload', [], false));
+            window.adminMuxFromDirectUploadUrl = @json(route('admin.media-uploads.from-direct-upload', [], false));
             window.adminMuxAssetsUrl = @json(route('admin.media-uploads.mux-assets', [], false));
             window.adminMuxFromAssetUrl = @json(route('admin.media-uploads.from-mux', [], false));
             window.adminMediaLibraryUrl = @json(route('admin.media-uploads.library', [], false));

@@ -50,6 +50,67 @@ class MediaUploadController extends Controller
         ]);
     }
 
+    /**
+     * Step 1 of a direct-to-Mux upload: hand the browser a signed URL so it
+     * can PUT the file straight to Mux instead of routing it through our
+     * own server (which was doubling the transfer and made uploads much
+     * slower than Mux's own uploader).
+     */
+    public function directUpload(Request $request, MuxService $muxService): JsonResponse
+    {
+        $validated = $request->validate([
+            'type' => ['required', 'string', 'in:video,audio'],
+            'title' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $upload = $muxService->createDirectUpload($validated['title'] ?? null, $request->headers->get('origin'));
+
+        return response()->json($upload);
+    }
+
+    /**
+     * Step 2: once the browser's PUT to Mux has finished, resolve the
+     * resulting asset and create the Media record.
+     */
+    public function fromDirectUpload(Request $request, MuxService $muxService): JsonResponse
+    {
+        $validated = $request->validate([
+            'upload_id' => ['required', 'string'],
+            'type' => ['required', 'string', 'in:video,audio'],
+            'title' => ['nullable', 'string', 'max:255'],
+            'original_filename' => ['nullable', 'string', 'max:255'],
+            'mime_type' => ['nullable', 'string', 'max:100'],
+            'file_size' => ['nullable', 'integer'],
+        ]);
+
+        $result = $muxService->completeDirectUpload($validated['upload_id']);
+
+        abort_unless($result['asset_id'], 422, 'The upload to Mux did not complete. Please try again.');
+
+        $media = Media::create([
+            'type' => $validated['type'],
+            'source_type' => 'upload',
+            'provider' => 'mux',
+            'mux_asset_id' => $result['asset_id'],
+            'mux_playback_id' => $result['playback_id'],
+            'mux_ready' => $result['ready'],
+            'original_filename' => $validated['original_filename'] ?? null,
+            'mime_type' => $validated['mime_type'] ?? null,
+            'file_size' => $validated['file_size'] ?? null,
+            'title' => $validated['title'] ?? null,
+            'created_by' => Auth::id(),
+        ]);
+
+        return response()->json([
+            'id' => $media->id,
+            'type' => $media->type,
+            'title' => $media->title,
+            'provider' => $media->provider,
+            'ready' => $media->mux_ready,
+            'resolved_url' => $media->resolved_url,
+        ]);
+    }
+
     public function externalVideo(Request $request, MediaService $mediaService): JsonResponse
     {
         $validated = $request->validate([

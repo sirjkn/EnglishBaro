@@ -304,6 +304,16 @@ Alpine.data('lessonMediaUploader', (lessonId = null) => ({
 
         this.uploads.push(upload);
 
+        // Video/audio bound for Mux go straight from the browser to Mux
+        // (a signed direct-upload URL) instead of being proxied through our
+        // own server — proxying doubled the transfer and made uploads much
+        // slower than Mux's own uploader.
+        if ((type === 'video' || type === 'audio') && destination !== 'own_server' && window.adminMuxDirectUploadUrl) {
+            this.uploadFileToMuxDirect(file, type, upload);
+
+            return;
+        }
+
         try {
             const uploadUrl = window.adminMediaUploadUrl;
             const csrfMeta = document.querySelector('meta[name="csrf-token"]');
@@ -379,6 +389,113 @@ Alpine.data('lessonMediaUploader', (lessonId = null) => ({
             upload.error = e.message || 'Could not start upload';
             console.error('Media upload failed to start', e);
         }
+    },
+
+    uploadFileToMuxDirect(file, type, upload) {
+        const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+
+        if (! csrfMeta) {
+            upload.status = 'error';
+            upload.error = 'Upload is not configured on this page.';
+
+            return;
+        }
+
+        fetch(window.adminMuxDirectUploadUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfMeta.content,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({ type, title: file.name }),
+        })
+            .then((r) => {
+                if (! r.ok) throw new Error('Could not start the upload to Mux.');
+
+                return r.json();
+            })
+            .then(({ upload_id: uploadId, upload_url: uploadUrl }) => {
+                const xhr = new XMLHttpRequest();
+                upload.xhr = xhr;
+
+                xhr.open('PUT', uploadUrl, true);
+                xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+                xhr.timeout = 20 * 60 * 1000;
+
+                xhr.upload.addEventListener('progress', (e) => {
+                    if (e.lengthComputable) {
+                        // Leave the last 5% for Mux to finish processing the
+                        // asset after the bytes have landed, so the bar
+                        // doesn't sit at 100% looking stuck.
+                        upload.progress = Math.round((e.loaded / e.total) * 95);
+                    } else {
+                        upload.progress = 50;
+                    }
+                });
+
+                xhr.addEventListener('load', () => {
+                    if (xhr.status < 200 || xhr.status >= 300) {
+                        upload.status = 'error';
+                        upload.error = `Upload to Mux failed (${xhr.status})`;
+
+                        return;
+                    }
+
+                    upload.progress = 97;
+
+                    fetch(window.adminMuxFromDirectUploadUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrfMeta.content,
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        body: JSON.stringify({
+                            upload_id: uploadId,
+                            type,
+                            title: file.name,
+                            original_filename: file.name,
+                            mime_type: file.type || null,
+                            file_size: file.size || null,
+                        }),
+                    })
+                        .then(async (r) => {
+                            const data = await r.json().catch(() => null);
+                            if (! r.ok) throw new Error(data?.message || 'Could not finish the upload.');
+
+                            upload.mediaId = data.id;
+                            upload.progress = 100;
+                            upload.status = 'done';
+                            this.autoSaveIfReady();
+                        })
+                        .catch((e) => {
+                            upload.status = 'error';
+                            upload.error = e.message || 'Could not finish the upload.';
+                        });
+                });
+
+                xhr.addEventListener('error', () => {
+                    upload.status = 'error';
+                    upload.error = 'Network error uploading to Mux';
+                });
+
+                xhr.addEventListener('timeout', () => {
+                    upload.status = 'error';
+                    upload.error = 'Upload timed out';
+                });
+
+                xhr.addEventListener('abort', () => {
+                    upload.status = 'error';
+                    upload.error = 'Cancelled';
+                });
+
+                xhr.send(file);
+            })
+            .catch((e) => {
+                upload.status = 'error';
+                upload.error = e.message || 'Could not start the upload to Mux.';
+            });
     },
 
     removeUpload(upload) {
