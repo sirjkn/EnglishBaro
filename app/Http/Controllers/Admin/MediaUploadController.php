@@ -70,7 +70,6 @@ class MediaUploadController extends Controller
 
     public function destroy(Media $media, MediaService $mediaService): JsonResponse
     {
-        abort_unless($media->created_by === auth()->id(), 403);
         abort_if($media->resources()->exists(), 422, 'This file is already attached to a lesson.');
 
         $mediaService->delete($media);
@@ -87,7 +86,6 @@ class MediaUploadController extends Controller
 
         $items = Media::query()
             ->whereIn('id', $validated['ids'])
-            ->where('created_by', auth()->id())
             ->withCount('resources')
             ->get();
 
