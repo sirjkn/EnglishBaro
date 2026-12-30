@@ -93,9 +93,18 @@ Alpine.data('lessonMediaUploader', (lessonId = null) => ({
     selectMuxAsset(item) {
         const type = this.muxPicker.type;
 
+        // Older/foreign Mux assets often carry no name at all — ask for one
+        // here instead of leaving it as the raw asset id everywhere it's
+        // shown afterwards.
+        let title = item.title;
+        if (! title) {
+            const entered = window.prompt('Title for this file:', '');
+            title = entered && entered.trim() ? entered.trim() : null;
+        }
+
         const upload = Alpine.reactive({
             key: this.nextKey++,
-            name: item.title || `Existing Mux ${type} (${item.asset_id.slice(0, 8)})`,
+            name: title || `Existing Mux ${type} (${item.asset_id.slice(0, 8)})`,
             type,
             previewUrl: type === 'video' ? item.thumbnail_url || null : null,
             progress: 100,
@@ -122,7 +131,7 @@ Alpine.data('lessonMediaUploader', (lessonId = null) => ({
                 'X-CSRF-TOKEN': csrfMeta.content,
                 'X-Requested-With': 'XMLHttpRequest',
             },
-            body: JSON.stringify({ asset_id: item.asset_id, type }),
+            body: JSON.stringify({ asset_id: item.asset_id, type, title }),
         })
             .then((r) => {
                 if (! r.ok) throw new Error('Could not attach that file.');

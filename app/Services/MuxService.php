@@ -24,6 +24,10 @@ class MuxService
         $upload = $this->client()->post('/video/v1/uploads', [
             'new_asset_settings' => [
                 'playback_policy' => ['public'],
+                // Lets the "existing Mux file" picker show the original
+                // filename instead of the raw asset id, for files that
+                // don't get a title from a local Media record.
+                'passthrough' => $file->getClientOriginalName(),
             ],
             'cors_origin' => '*',
         ]);
@@ -110,7 +114,7 @@ class MuxService
      * assets that do/don't have a video track, since Mux stores audio-only
      * uploads as video assets with just an audio track.
      *
-     * @return array<int, array{asset_id: string, playback_id: ?string, duration: ?float, created_at: ?string}>
+     * @return array<int, array{asset_id: string, playback_id: ?string, duration: ?float, created_at: ?string, passthrough: ?string}>
      */
     public function listAssets(int $limit = 25, int $page = 1, string $type = 'video'): array
     {
@@ -135,6 +139,7 @@ class MuxService
                 'playback_id' => $asset['playback_ids'][0]['id'] ?? null,
                 'duration' => $asset['duration'] ?? null,
                 'created_at' => $asset['created_at'] ?? null,
+                'passthrough' => $asset['passthrough'] ?? null,
             ])
             ->values()
             ->all();

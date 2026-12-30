@@ -115,7 +115,10 @@ class MediaUploadController extends Controller
                 'duration' => $asset['duration'],
                 'created_at' => $asset['created_at'],
                 'thumbnail_url' => $asset['playback_id'] ? "https://image.mux.com/{$asset['playback_id']}/thumbnail.png?width=160" : null,
-                'title' => $existing?->title,
+                // A local Media record's title wins (it's the name an admin
+                // chose); otherwise fall back to the original filename Mux
+                // kept from upload, if there is one.
+                'title' => $existing?->title ?? $asset['passthrough'] ?? null,
             ];
         })->values();
 
