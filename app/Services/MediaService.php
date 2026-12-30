@@ -63,7 +63,7 @@ class MediaService
 
     private function storeOnMux(UploadedFile $file, string $type, ?string $title = null): Media
     {
-        $result = $this->muxService->uploadFile($file);
+        $result = $this->muxService->uploadFile($file, $title);
 
         return Media::create([
             'type' => $type,

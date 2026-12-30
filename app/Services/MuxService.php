@@ -19,8 +19,10 @@ class MuxService
      *
      * @return array{asset_id: ?string, playback_id: ?string, ready: bool}
      */
-    public function uploadFile(UploadedFile $file): array
+    public function uploadFile(UploadedFile $file, ?string $title = null): array
     {
+        $title = $title ?: $file->getClientOriginalName();
+
         $upload = $this->client()->post('/video/v1/uploads', [
             'new_asset_settings' => [
                 'playback_policy' => ['public'],
@@ -28,6 +30,9 @@ class MuxService
                 // filename instead of the raw asset id, for files that
                 // don't get a title from a local Media record.
                 'passthrough' => $file->getClientOriginalName(),
+                // Also set Mux's own Title field, so the file is named
+                // sensibly straight from the Mux dashboard too.
+                'meta' => ['title' => $title],
             ],
             'cors_origin' => '*',
         ]);
