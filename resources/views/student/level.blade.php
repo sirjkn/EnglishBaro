@@ -5,7 +5,7 @@
             openLesson: new URLSearchParams(location.search).get('open_lesson')
                 ? Number(new URLSearchParams(location.search).get('open_lesson'))
                 : {{ $resumeNode?->type === 'lesson' && $resumeNode->section->level_id === $level->id ? $resumeNode->lesson->id : 'null' }},
-            changeLevelOpen: false, selTrack: '{{ $track->track_code }}', selLevel: {{ $level->number }},
+            changeLevelOpen: false, selTrack: '{{ $track->track_code }}', selLevel: 1,
             advanceTo(target) {
                 if (! target) { window.location.reload(); return; }
 
@@ -49,7 +49,7 @@
         <p class="text-xs font-bold uppercase tracking-wide text-gray-400 sm:text-sm">My Course</p>
         <div class="mt-1 flex flex-wrap items-center justify-between gap-3">
             <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white">{{ $track->track_code }} &mdash; Level {{ $level->number }}</h1>
-            <button type="button" @click="changeLevelOpen = true" class="flex-none rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+            <button type="button" @click="changeLevelOpen = true; selLevel = 1" class="flex-none rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
                 Change level
             </button>
         </div>
